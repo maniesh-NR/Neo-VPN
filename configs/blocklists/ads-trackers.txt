@@ -1,0 +1,59 @@
+# NeoVPN starter ad & tracker blocklist (hosts format).
+# Well-known advertising and analytics endpoints. Replace or extend with
+# your favorite public lists (hosts format or Adblock-style ||domain^),
+# local files or URLs, via the profile's `blocklists` setting.
+
+0.0.0.0 doubleclick.net
+0.0.0.0 ad.doubleclick.net
+0.0.0.0 stats.g.doubleclick.net
+0.0.0.0 googlesyndication.com
+0.0.0.0 pagead2.googlesyndication.com
+0.0.0.0 googleadservices.com
+0.0.0.0 www.googleadservices.com
+0.0.0.0 google-analytics.com
+0.0.0.0 www.google-analytics.com
+0.0.0.0 ssl.google-analytics.com
+0.0.0.0 adservice.google.com
+0.0.0.0 2mdn.net
+0.0.0.0 adnxs.com
+0.0.0.0 ib.adnxs.com
+0.0.0.0 criteo.com
+0.0.0.0 criteo.net
+0.0.0.0 cas.criteo.com
+0.0.0.0 scorecardresearch.com
+0.0.0.0 www.scorecardresearch.com
+0.0.0.0 quantserve.com
+0.0.0.0 pixel.quantserve.com
+0.0.0.0 adform.net
+0.0.0.0 track.adform.net
+0.0.0.0 rubiconproject.com
+0.0.0.0 casalemedia.com
+0.0.0.0 pubmatic.com
+0.0.0.0 ads.pubmatic.com
+0.0.0.0 taboola.com
+0.0.0.0 cdn.taboola.com
+0.0.0.0 outbrain.com
+0.0.0.0 widgets.outbrain.com
+0.0.0.0 hotjar.com
+0.0.0.0 static.hotjar.com
+0.0.0.0 mixpanel.com
+0.0.0.0 api.mixpanel.com
+0.0.0.0 segment.io
+0.0.0.0 cdn.segment.com
+0.0.0.0 amplitude.com
+0.0.0.0 api2.amplitude.com
+0.0.0.0 nr-data.net
+0.0.0.0 ads-twitter.com
+0.0.0.0 static.ads-twitter.com
+0.0.0.0 analytics.tiktok.com
+0.0.0.0 ads.linkedin.com
+0.0.0.0 pix.ads.linkedin.com
+0.0.0.0 connect.facebook.net
+0.0.0.0 moatads.com
+0.0.0.0 z.moatads.com
+0.0.0.0 branch.io
+0.0.0.0 adsafeprotected.com
+0.0.0.0 amazon-adsystem.com
+0.0.0.0 aax.amazon-adsystem.com
+0.0.0.0 applovin.com
+0.0.0.0 mopub.com

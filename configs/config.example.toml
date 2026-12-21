@@ -1,0 +1,51 @@
+# NeoVPN example configuration. Copy to config.toml and edit.
+# All paths are relative to the working directory unless absolute.
+
+[general]
+log_level = "info"
+
+# ------------------------------------------------------------------
+# SOCKS5 forwarding profile: a local proxy on 127.0.0.1:1080 with
+# ad/tracker blocking and split tunneling. Works on any OS.
+# ------------------------------------------------------------------
+[profile.default]
+backend = "socks"
+
+# Blocklists: local files and/or URLs. hosts-format and Adblock-style
+# (||domain^) lists are both supported.
+blocklists = ["configs/blocklists/ads-trackers.txt"]
+
+# Server registry for `neovpn servers list|ping|best` (optional).
+# servers = ["configs/servers.example.toml"]
+
+[profile.default.socks]
+listen = "127.0.0.1:1080"
+
+# Optional upstream SOCKS5 server you are authorized to use (e.g. your own
+# VPS or an SSH dynamic tunnel). Leave empty to run as a standalone
+# ad-blocking proxy that dials everything directly.
+# upstream = "203.0.113.10:1080"
+# username = ""
+# password = ""
+
+[profile.default.split]
+default = "tunnel"      # everything not matched below goes through the tunnel
+direct = [              # ...except local and LAN traffic
+  "10.0.0.0/8",
+  "172.16.0.0/12",
+  "192.168.0.0/16",
+  "127.0.0.0/8",
+  "*.lan",
+  "*.local",
+]
+# tunnel = ["*.corp.example.com"]   # inverse mode: default "direct", tunnel only these
+
+# ------------------------------------------------------------------
+# WireGuard profile (Linux, system-wide): requires wireguard-tools.
+# /etc/neovpn/work.conf is a standard wg-quick config.
+# ------------------------------------------------------------------
+# [profile.work]
+# backend = "wireguard"
+# [profile.work.wireguard]
+# config_path = "/etc/neovpn/work.conf"
+# interface = "wg0"        # optional; defaults to the file name

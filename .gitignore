@@ -1,12 +1,19 @@
-*.o
-harness
-neovpn
-libmimic.so
-libmimic.dll
-libmimic.dylib
-*.deb
-*.exe
-*.pkg
+# Go
+/neovpn
+*.test
+*.out
+go.work
+go.work.sum
+
+# Local configuration that may contain credentials
+*.local.toml
+*.conf
+
+# Android / IDE
 .gradle/
 build/
+app/build/
 local.properties
+.idea/
+*.iml
+.DS_Store

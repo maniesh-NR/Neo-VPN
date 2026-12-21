@@ -1,141 +1,91 @@
 # NeoVPN
 
-<div align="center">
+NeoVPN is an open-source, system-level VPN client built on **standard protocols** — WireGuard and SOCKS5 today, with OpenVPN planned — featuring built-in **ad and tracker blocking**, **split tunneling**, and **latency-aware server selection**.
 
-# NeoVPN
+The core engine and CLI are written in Go: one small static binary, two tiny dependencies, runs anywhere Go runs. On Linux the WireGuard backend gives you a real system-wide tunnel; on Windows and macOS (and Linux too) the SOCKS5 backend works as a userspace forwarding proxy with the full feature set.
 
-**Standalone client for the [Norton Neo](https://neobrowser.ai) browser's built-in VPN — independent of the browser.**
+**Use NeoVPN with servers you are authorized to access** — your own VPS or homelab, your company's VPN, or any provider that gives you standard WireGuard/OpenVPN configs.
 
-Free VPN network, 34 Mimic nodes in 29 countries · Windows · Linux · Android
+> **Independence note:** NeoVPN is an independent community project. It is not affiliated with, endorsed by, or derived from Neo Browser (neobrowser.ai), Norton, Gen Digital, or any other product with a similar name, and it does not use or extract any third party's VPN credentials.
 
-*Same idea as [opera-proxy](https://github.com/Snawoot/opera-proxy) and [FoxyVPN](https://github.com/Vauth/FoxyVPN) — but for Norton's Neo browser.*
+## Features
 
-</div>
-
----
-
-## What this is
-
-The Norton Neo browser (by Gen Digital) ships a free "built-in VPN" (5 GB/month,
-unlimited if Neo is your default browser). This project makes that VPN usable
-**outside the browser**:
-
-- a **CLI** (`neovpn`) that lists servers, registers your device, fetches the
-  free-tier certificate and drives the tunnel engine,
-- the recovered **C ABI** of Neo's own tunnel engine (`libmimic`), including a
-  working test harness,
-- an **Android scaffold** (Kotlin `VpnService` + the engine via JNI) with
-  native per-app split tunneling,
-- full **reverse-engineering documentation** of the VPN Center API and the
-  Mimic protocol (see [docs/ANALYSIS.md](docs/ANALYSIS.md)).
-
-The tunnel engine is Gen Digital's `libmimic` — a Go implementation of their
-**Mimic** protocol (TLS 1.3 + mTLS + post-quantum Kyber/MLKEM key exchange,
-multiplexed streams, optional ECH) running on Tenta VPN infrastructure.
-`neovpn` loads the same library the browser uses; no Norton code is
-redistributed — you extract it from your own Neo installation
-(`scripts/extract_libmimic.sh`).
+- **WireGuard system-wide tunneling** on Linux via `wg-quick` — interface, routes and DNS managed by the standard tools you already trust
+- **SOCKS5 forwarding mode** — a local SOCKS5 proxy on `127.0.0.1:1080` (any OS); point apps or browsers at it
+  - **Ad & tracker blocking** at connect time: hosts-format and Adblock-style (`||domain^`) blocklists, from local files or URLs
+  - **Split tunneling**: domain and CIDR rules decide tunnel vs direct; keep LAN and corporate traffic out of the VPN
+- **Server registry**: list servers by region, ping them, pick the fastest automatically
+- **Zero proprietary code**: MIT-licensed, no vendored binaries
 
 ## Status
 
-| What | State |
-|---|---|
-| Server list (34 locations / 29 countries) | **working, unauthenticated** |
-| Device registration + 10-year mTLS cert (free tier) | **working, unauthenticated** |
-| Quota readout (5 GB/month) | **working, unauthenticated** |
-| Tunnel connect (TLS 1.3 + mTLS + Mimic handshake) | **working** against live nodes |
-| Socket bridging through the tunnel | engine API working; remote dials pending one missing device-auth step — see [docs/ROADMAP.md](docs/ROADMAP.md) |
-| SOCKS5/HTTP front, adblock, split tunneling | designed + scaffolded (ROADMAP) |
-
-Everything up to the data plane is proven live: the harness connects to
-Amsterdam/Detroit/Frankfurt/Tokyo nodes, completes the Mimic
-`Greeted → Open` handshake, streams status/quota/statistics callbacks.
-The one remaining gap (dial authorization) is precisely documented with
-everything needed to finish it.
+| Feature | Linux | Windows / macOS | Android |
+|---|---|---|---|
+| WireGuard system-wide tunnel | working (`wg-quick`) | planned (wintun / wireguard-go) | planned (official tunnel library) |
+| SOCKS5 proxy + blocking + split | working | working (builds anywhere Go runs) | n/a |
+| Server registry / latency picking | working | working | planned |
+| System DNS-level blocking | planned | planned | planned |
 
 ## Quick start
 
 ```bash
-# 1) grab the tunnel engine from the official Neo .deb (~160 MB download)
-./scripts/extract_libmimic.sh .
+git clone https://github.com/maniesh-NR/Neo-VPN && cd Neo-VPN
+go build -o neovpn ./cmd/neovpn
+go test ./...
 
-# 2) explore the API (no auth needed)
-python3 scripts/api_probe.py locations      # 34 nodes
-python3 scripts/api_probe.py trial          # writes /tmp/neovpn_{ca,crt,key}.pem
-python3 scripts/api_probe.py quota          # 0 / 5 GB used
-
-# 3) drive the tunnel engine
-cd core && make
-./harness ./libmimic.so 152.233.12.97 443 example.com:80   # ams-7 (Amsterdam)
+cp configs/config.example.toml config.toml   # edit to taste
+./neovpn up -config config.toml               # SOCKS5 backend: runs in foreground
 ```
 
-Expected output (working tunnel):
+Then, in another terminal:
 
-```
-[harness] GetSharedLibVersion(cb) = 0x0        -> cb prints v7.0.21-5f3fe27
-[harness] CreateTunnel(feedback, NULL) = 0x...
-[CB logger    ] [T-1] -- tunnel connecting to [152.233.12.97:443]
-[CB status    ] state=4
-[CB logger    ] [T-1] -- tunnel connected to [152.233.12.97:443]
-[CB status    ] state=5
-[harness] wrote 68 bytes request
-[CB logger    ] [T-1] -- mimic dial failed: remote dial error   <- see ROADMAP
+```bash
+curl --socks5-hostname 127.0.0.1:1080 https://example.org   # through the proxy
+./neovpn blocklist check doubleclick.net -config config.toml
 ```
 
-## Current server list (snapshot 2026-12-20)
+The shipped starter list blocks common ad/tracker endpoints (54 domains); point `blocklists` at any hosts-format list file or URL to extend it.
 
-AR Buenos Aires · AT Vienna · AU Perth/Sydney · BE Brussels · BR São Paulo ·
-CA Vancouver · CH Zurich · CO Bogotá · DE Frankfurt · ES Barcelona · FR Paris ·
-GR Athens · HU Budapest · IE Dublin · IT Milan · JP Tokyo · MX Querétaro ·
-NL Amsterdam · NZ Auckland · PL Warsaw · PT Lisbon · RO Bucharest ·
-SE Stockholm · SG Singapore · TR Istanbul · UK London ·
-US Dallas/Detroit/LA/Miami/NY(+2) · ZA Johannesburg
+### WireGuard, system-wide (Linux)
 
-Full JSON with IPs: [data/locations.json](data/locations.json).
-
-## Repository layout
-
-```
-core/            C client — recovered ABI header, test harness, CLI
-  src/mimic_abi.h     recovered C ABI of libmimic (the crown jewels)
-  src/harness.c       validated driver (dlopen + callbacks + tunnel + socket)
-  src/neovpn_cli.c    full CLI (list / quota / connect)
-scripts/         extraction + API clients
-tools/           RE tooling (offset_dump.py)
-docs/            ANALYSIS.md · ROADMAP.md · (protocol writeups)
-android/         Android app scaffold (VpnService + JNI + split tunneling)
-data/            server list snapshot
+```bash
+sudo apt install wireguard           # provides wg / wg-quick
+# put your wg-quick config somewhere, e.g. /etc/neovpn/myserver.conf
+./neovpn up -profile work -config config.toml
 ```
 
-## Features (implemented + planned)
+The interface persists after the command exits (like `wg-quick up`); `neovpn down` tears it down.
 
-- **Server selection** — list 34 locations with scores; auto-select fastest
-  (`GetFastestServer` / latency probing) — *planned*
-- **Ad blocking** — reuse Neo's own blocklist
-  (`assets.neobrowser.ai/adblock/network-rules.json`) plus EasyList/OISD at the
-  proxy layer — *planned*
-- **Tracker blocking** — EasyPrivacy — *planned*
-- **Split tunneling** — per-app on Android (`VpnService` native), per-domain
-  at the proxy layer, per-app via cgroups/nftables on Linux — *planned*
-- **Kill switch**, **auto-connect on untrusted Wi-Fi**, **DoH**, **quota
-  gauge**, **multi-hop**, PAC generation, TUI dashboard — *planned*
-- See [docs/ROADMAP.md](docs/ROADMAP.md) for the full list and architecture.
+### Server selection
 
-## Legal
+```toml
+[profile.default]
+servers = ["configs/servers.example.toml"]   # your own registry
+```
 
-This is an independent interoperability/research project, not affiliated with
-or endorsed by Gen Digital. It redistributes **no** Norton/Avast code or
-binaries — `libmimic` is extracted by each user from their own legitimate
-installation. The free tier's 5 GB/month quota and Norton's Terms of Service
-apply to anyone using these services; treat this as you would the browser's
-own VPN. Nothing here bypasses payment or licensing.
+```bash
+./neovpn servers list -config config.toml
+./neovpn servers ping -region eu -config config.toml
+./neovpn servers best -config config.toml
+```
 
-See [DISCLAIMER.md](DISCLAIMER.md). License: [MIT](LICENSE).
+## Security notes
 
-## Acknowledgements
+- Credentials (e.g. upstream SOCKS5 username/password) live in your config file — keep it `chmod 600`. OS keychain integration is planned.
+- The local SOCKS5 server binds to `127.0.0.1` by default; do not expose it without authentication (planned).
+- See [SECURITY.md](SECURITY.md).
 
-- [opera-proxy](https://github.com/Snawoot/opera-proxy) — the template for this kind of project
-- [FoxyVPN](https://github.com/Vauth/FoxyVPN) — Firefox VPN standalone client (MASQUE)
-- [hma-anywhere](https://github.com/charindithjaindu/hma-anywhere) — documented Mimic on HMA's backend
-- [GoReSym](https://github.com/mandiant/GoReSym) — Go symbol/type recovery
-- [REA](https://github.com/morluto/rea) — RE tooling for agents (methodology reference)
+## Documentation
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — components, data flow, rule semantics
+- [docs/BUILDING.md](docs/BUILDING.md) — building, testing, cross-compiling, prerequisites
+- [docs/ROADMAP.md](docs/ROADMAP.md) — Windows, Android, DNS-level blocking, kill switch, OpenVPN
+- [android/](android/) — Android app skeleton
+
+## Acceptable use
+
+NeoVPN is for connecting to networks you are authorized to access. Do not use it to bypass the access controls of services you are not authorized to use.
+
+## License
+
+[MIT](LICENSE)

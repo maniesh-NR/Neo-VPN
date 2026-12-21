@@ -1,0 +1,27 @@
+# Example server registry for `neovpn servers list | ping | best`.
+# Replace the entries with servers you are authorized to use.
+# The addresses below are documentation ranges (RFC 5737) — not real hosts.
+
+[[server]]
+name = "my-vps-frankfurt"
+region = "eu"
+country = "DE"
+host = "203.0.113.10"
+port = 51820
+protocol = "wireguard"
+
+[[server]]
+name = "my-vps-chicago"
+region = "us"
+country = "US"
+host = "198.51.100.20"
+port = 51820
+protocol = "wireguard"
+
+[[server]]
+name = "my-vps-singapore"
+region = "apac"
+country = "SG"
+host = "192.0.2.30"
+port = 51820
+protocol = "wireguard"
