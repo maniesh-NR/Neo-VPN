@@ -1,0 +1,12 @@
+*.o
+harness
+neovpn
+libmimic.so
+libmimic.dll
+libmimic.dylib
+*.deb
+*.exe
+*.pkg
+.gradle/
+build/
+local.properties
