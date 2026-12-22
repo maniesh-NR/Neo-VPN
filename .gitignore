@@ -1,9 +1,12 @@
 # Go
 /neovpn
+/neovpn.exe
 *.test
 *.out
 go.work
 go.work.sum
+
+# vendor/ is a local convenience; do not commit (go mod tidy resolves all deps)
 
 # Local configuration that may contain credentials
 *.local.toml
